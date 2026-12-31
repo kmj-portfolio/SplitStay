@@ -51,8 +51,8 @@ public class HotelMapper {
     public GetHotelListResponse toListResponse(HotelEntity hotel) {
         List<RoomEntity> rooms = roomRepository.findByHotelId(hotel.getId());
 
-        //Optional<PhotoEntity> mainPhoto = hotel.getMainPhoto();
-        // String mainUrl = mainPhoto.isPresent() ? s3Service.getS3Url(mainPhoto.get().getStoredFileName()) : null;
+        Optional<PhotoEntity> mainPhoto = hotel.getMainPhoto();
+        String mainUrl = mainPhoto.isPresent() ? s3Service.getS3Url(mainPhoto.get().getStoredFileName()) : null;
 
         return new GetHotelListResponse(
                 hotel.getId(),
@@ -61,8 +61,7 @@ public class HotelMapper {
                 hotel.getStarLevel(),
                 hotel.getRating(),
                 hotel.getReviewCount(),
-                null,
-                // mainUrl
+                mainUrl,
                 rooms.stream()
                         .mapToInt(RoomEntity::getPrice)
                         .min()
@@ -71,6 +70,10 @@ public class HotelMapper {
     }
 
     public GetHotelListResponse toListResponse(HotelEntity hotel, Map<Integer, Integer> minPriceByHotelId) {
+
+        Optional<PhotoEntity> mainPhoto = hotel.getMainPhoto();
+        String mainUrl = mainPhoto.isPresent() ? s3Service.getS3Url(mainPhoto.get().getStoredFileName()) : null;
+
         return new GetHotelListResponse(
                 hotel.getId(),
                 hotel.getName(),
@@ -78,7 +81,7 @@ public class HotelMapper {
                 hotel.getStarLevel(),
                 hotel.getRating(),
                 hotel.getReviewCount(),
-                null,
+                mainUrl,
                 minPriceByHotelId.getOrDefault(hotel.getId(), 0)
         );
     }
